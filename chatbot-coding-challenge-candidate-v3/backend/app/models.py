@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
 
@@ -23,6 +23,7 @@ class ChatResponse(BaseModel):
     conversation_id: str
     message: ChatMessage
     trace_id: Optional[str] = None
+    response_source: Literal["stub_engine"] = "stub_engine"
 
 
 class LegacyChatRequest(BaseModel):

@@ -9,12 +9,29 @@ type ChatMessage = {
   id: string
   role: Role
   content: string
+  timestamp: string
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
 
 function createTraceId(): string {
   return `ui-${crypto.randomUUID()}`
+}
+
+function formatTimestamp(timestamp: string): string {
+  const date = new Date(timestamp)
+
+  if (Number.isNaN(date.getTime())) {
+    return timestamp
+  }
+
+  const year = date.getUTCFullYear()
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(date.getUTCDate()).padStart(2, '0')
+  const hours = String(date.getUTCHours()).padStart(2, '0')
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0')
+
+  return `${year}-${month}-${day} ${hours}:${minutes} UTC`
 }
 
 function App() {
@@ -42,6 +59,7 @@ function App() {
       id: crypto.randomUUID(),
       role: 'user',
       content: userText,
+      timestamp: new Date().toISOString()
     }
     setMessages((previous) => [...previous, userMessage])
 
@@ -50,7 +68,7 @@ function App() {
       const data = await postChatMessage(API_BASE_URL, {
         message: userText,
         conversationId,
-        traceId,
+        traceId
       })
       setConversationId(data.conversation_id)
 
@@ -58,6 +76,7 @@ function App() {
         id: data.message.id,
         role: 'assistant',
         content: data.message.content,
+        timestamp: data.message.timestamp
       }
       setMessages((previous) => [...previous, assistantMessage])
     } catch {
@@ -82,6 +101,9 @@ function App() {
             messages.map((message) => (
               <article key={message.id} className={`message-bubble ${message.role}`}>
                 <p>{message.content}</p>
+                {message.role === 'assistant' &&
+                <p className="timestamp">{formatTimestamp(message.timestamp)}</p>}
+                {message.role === 'user' && <button>Delete</button>}
               </article>
             ))
           )}
